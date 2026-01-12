@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "655375772214",
+    "project_id": "smartheat-d5ef5",
+    "storage_bucket": "smartheat-d5ef5.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:655375772214:android:ee868d6ee1ad9223f68697",
+        "android_client_info": {
+          "package_name": "com.example.zavrsniprojekat"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDSyzIZn2o3Nne2-E16DZ9TkNwZ9GMVgKA"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
