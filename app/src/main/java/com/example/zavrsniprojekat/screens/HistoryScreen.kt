@@ -298,22 +298,10 @@ fun ReadingCard(
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Column(modifier = Modifier.weight(1f)){
-                Text(
-                    reading.date,
-                    fontWeight = FontWeight.SemiBold,
-                    fontSize = 15.sp,
-                    color = Color.Black
-                )
-                Spacer(modifier = Modifier.height(4.dp))
-                Text(
-                    "Očitano: ${reading.reading} kWh",
-                    color = Color.Gray,
-                    fontSize = 14.sp
-                )
-            }
-
-            Row {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier.weight(1f)
+            ) {
                 IconButton(
                     onClick = onEditClick,
                     modifier = Modifier.size(36.dp)
@@ -326,17 +314,34 @@ fun ReadingCard(
                     )
                 }
 
-                IconButton(
-                    onClick = onDeleteClick,
-                    modifier = Modifier.size(36.dp)
-                ){
-                    Icon(
-                        Icons.Default.Delete,
-                        contentDescription = "Obriši",
-                        tint = Color(0xFFE53935),
-                        modifier = Modifier.size(20.dp)
+                Spacer(modifier = Modifier.width(8.dp))
+
+                Column {
+                    Text(
+                        reading.date,
+                        fontWeight = FontWeight.SemiBold,
+                        fontSize = 15.sp,
+                        color = Color.Black
+                    )
+                    Spacer(modifier = Modifier.height(4.dp))
+                    Text(
+                        "Očitano: ${reading.reading} kWh",
+                        color = Color.Gray,
+                        fontSize = 14.sp
                     )
                 }
+            }
+
+            IconButton(
+                onClick = onDeleteClick,
+                modifier = Modifier.size(36.dp)
+            ){
+                Icon(
+                    Icons.Default.Delete,
+                    contentDescription = "Obriši",
+                    tint = Color(0xFFE53935),
+                    modifier = Modifier.size(20.dp)
+                )
             }
         }
     }
