@@ -1,10 +1,12 @@
 package com.example.zavrsniprojekat.screens
 
 import android.widget.Toast
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
@@ -13,42 +15,73 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.navigation.NavController
+import coil.compose.rememberAsyncImagePainter
+import com.example.zavrsniprojekat.navigation.Screen
 import com.example.zavrsniprojekat.viewmodel.FirestoreViewModel
 import com.example.zavrsniprojekat.viewmodel.InsertState
-import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.ui.text.input.KeyboardType
-import com.google.firebase.auth.FirebaseAuth
+import com.example.zavrsniprojekat.viewmodel.UserDataViewModel
+import java.io.File
+import java.net.URLDecoder
+import java.nio.charset.StandardCharsets
 
 @Composable
 fun AddReadingScreen(
+    navController: NavController,
     viewModel: FirestoreViewModel,
-    onReadingSuccess: () -> Unit,
-    onCancel: () -> Unit,
-    onHomeClick: () -> Unit
-) {
-    val currentUser = FirebaseAuth.getInstance().currentUser
-    val userEmail = currentUser?.email ?: ""
-    val customerNumber = "12345-KT-44"
+    userDataViewModel: UserDataViewModel,
+    capturedImagePath: String? = null,
+    extractedText: String? = null
+){
+    val decodedImagePath = capturedImagePath?.let {
+        try {
+            URLDecoder.decode(it, StandardCharsets.UTF_8.toString())
+        } catch (_: Exception) {
+            null
+        }
+    }
 
-    var meterReading by remember {mutableStateOf("")}
+    val decodedExtractedText = extractedText?.let {
+        try {
+            URLDecoder.decode(it, StandardCharsets.UTF_8.toString())
+        } catch (_: Exception) {
+            ""
+        }
+    }
+
+    val userData by userDataViewModel.userData.collectAsState()
+    val userEmail = userData?.email ?: ""
+
+    var meterReading by remember {mutableStateOf(decodedExtractedText ?: "")}
+
     val context = LocalContext.current
     val insertState by viewModel.insertState.collectAsState()
+
+    LaunchedEffect(decodedExtractedText){
+        if (!decodedExtractedText.isNullOrEmpty()){
+            meterReading = decodedExtractedText
+        }
+    }
 
     LaunchedEffect(insertState){
         if (insertState is InsertState.Success){
             Toast.makeText(context, "Uspješno poslano!", Toast.LENGTH_LONG).show()
             viewModel.resetInsertState()
-            onReadingSuccess()
+            navController.popBackStack(Screen.Home.route, inclusive = false)
         }
     }
+
     LaunchedEffect(insertState){
         if (insertState is InsertState.Error){
-            Toast.makeText(
-                context, (insertState as InsertState.Error).message, Toast.LENGTH_LONG).show()
+            Toast.makeText(context, (insertState as InsertState.Error).message,
+                Toast.LENGTH_LONG
+            ).show()
         }
     }
 
@@ -59,41 +92,59 @@ fun AddReadingScreen(
                 modifier = Modifier.height(70.dp)
             ) {
                 NavigationBarItem(
-                    icon = {Icon(Icons.Filled.Notifications, contentDescription = "Notifikacije", tint = Color(0xFF9E9E9E)) },
+                    icon = {
+                        Icon(
+                            Icons.Filled.Notifications,
+                            contentDescription = "Notifikacije",
+                            tint = Color(0xFF9E9E9E)
+                        )
+                    },
                     selected = false,
-                    onClick = {}
+                    onClick = {navController.navigate(Screen.Notifications.route)}
                 )
                 NavigationBarItem(
-                    icon = {Icon(Icons.Filled.Home, contentDescription = "Pocetna", tint = Color(0xFF678AB6)) },
+                    icon = {
+                        Icon(
+                            Icons.Filled.Home,
+                            contentDescription = "Pocetna",
+                            tint = Color(0xFF678AB6)
+                        )
+                    },
                     selected = false,
-                    onClick = onHomeClick
+                    onClick = {navController.popBackStack(Screen.Home.route, inclusive = false)}
                 )
                 NavigationBarItem(
-                    icon = {Icon(Icons.Default.Person, contentDescription = "Profil", tint = Color(0xFF9E9E9E)) },
+                    icon = {
+                        Icon(
+                            Icons.Default.Person,
+                            contentDescription = "Profil",
+                            tint = Color(0xFF9E9E9E)
+                        )
+                    },
                     selected = false,
-                    onClick = {}
+                    onClick = {navController.navigate(Screen.Profile.route)}
                 )
             }
         }
-    ) { paddingValues ->
+    ) {paddingValues ->
         Column(
             modifier = Modifier
                 .fillMaxSize()
                 .background(Color(0xFFE8EAED))
                 .padding(paddingValues)
                 .verticalScroll(rememberScrollState())
-        ) {
+        ){
             Surface(
                 modifier = Modifier.fillMaxWidth(),
                 color = Color(0xFF678AB6),
                 shadowElevation = 4.dp
-            ) {
+            ){
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(horizontal = 20.dp, vertical = 20.dp),
                     verticalAlignment = Alignment.CenterVertically
-                ) {
+                ){
                     Icon(
                         imageVector = Icons.Default.Add,
                         contentDescription = "Novo",
@@ -116,7 +167,7 @@ fun AddReadingScreen(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(horizontal = 20.dp)
-            ) {
+            ){
                 Card(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -124,23 +175,17 @@ fun AddReadingScreen(
                     shape = RoundedCornerShape(12.dp),
                     colors = CardDefaults.cardColors(containerColor = Color.White),
                     elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
-                ) {
+                ){
                     Box(
                         modifier = Modifier.fillMaxSize(),
                         contentAlignment = Alignment.Center
                     ) {
-                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                            Icon(
-                                Icons.Default.DateRange,
-                                contentDescription = null,
-                                modifier = Modifier.size(64.dp),
-                                tint = Color(0xFFBDBDBD)
-                            )
-                            Spacer(modifier = Modifier.height(8.dp))
-                            Text(
-                                "Slika kalorimetra",
-                                fontSize = 14.sp,
-                                color = Color.Gray
+                        if (decodedImagePath != null && File(decodedImagePath).exists()) {
+                            Image(
+                                painter = rememberAsyncImagePainter(File(decodedImagePath)),
+                                contentDescription = "Slika kalorimetra",
+                                modifier = Modifier.fillMaxSize(),
+                                contentScale = ContentScale.Crop
                             )
                         }
                     }
@@ -159,7 +204,7 @@ fun AddReadingScreen(
                 OutlinedTextField(
                     value = meterReading,
                     onValueChange = {meterReading = it},
-                    placeholder = {Text("Unesite stanje sa kalorimetra") },
+                    placeholder = {Text("Unesite stanje sa kalorimetra")},
                     modifier = Modifier.fillMaxWidth(),
                     singleLine = true,
                     shape = RoundedCornerShape(8.dp),
@@ -177,9 +222,7 @@ fun AddReadingScreen(
                     onClick = {
                         viewModel.insertReading(
                             userEmail = userEmail,
-                            customerNumber = customerNumber,
-                            reading = meterReading,
-                            imagePath = ""
+                            reading = meterReading
                         )
                     },
                     colors = ButtonDefaults.buttonColors(
@@ -190,8 +233,8 @@ fun AddReadingScreen(
                         .height(50.dp),
                     shape = RoundedCornerShape(8.dp),
                     enabled = meterReading.isNotEmpty() && insertState !is InsertState.Loading
-                ) {
-                    if (insertState is InsertState.Loading) {
+                ){
+                    if (insertState is InsertState.Loading){
                         CircularProgressIndicator(
                             modifier = Modifier.size(24.dp),
                             color = Color.White
@@ -208,7 +251,7 @@ fun AddReadingScreen(
                 Spacer(modifier = Modifier.height(16.dp))
 
                 OutlinedButton(
-                    onClick = onCancel,
+                    onClick = {navController.popBackStack(Screen.Home.route, inclusive = false)},
                     colors = ButtonDefaults.outlinedButtonColors(
                         contentColor = Color(0xFF678AB6)
                     ),

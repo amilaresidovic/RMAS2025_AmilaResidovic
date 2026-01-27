@@ -12,9 +12,9 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
@@ -23,30 +23,39 @@ import androidx.navigation.NavController
 import com.example.zavrsniprojekat.navigation.Screen
 import com.example.zavrsniprojekat.viewmodel.FirebaseAuthViewModel
 import com.example.zavrsniprojekat.viewmodel.LoginState
+import com.example.zavrsniprojekat.viewmodel.UserDataViewModel
 
 @Composable
 fun LoginScreen(
     navController: NavController,
-    viewModel: FirebaseAuthViewModel
+    viewModel: FirebaseAuthViewModel,
+    userDataViewModel: UserDataViewModel
 ) {
     var email by remember {mutableStateOf("")}
     var password by remember {mutableStateOf("")}
     val context = LocalContext.current
+
     val loginState by viewModel.loginState.collectAsState()
+
+    val userDataState by userDataViewModel.userDataState.collectAsState()
 
     LaunchedEffect(loginState){
         if (loginState is LoginState.Success){
-            navController.navigate(Screen.Home.route){
-                popUpTo(0) {inclusive = true}
-            }
-            viewModel.resetState()
+            userDataViewModel.loadUserData(email)
+        } else if (loginState is LoginState.Error){
+            Toast.makeText(
+                context, (loginState as LoginState.Error).message, Toast.LENGTH_LONG
+            ).show()
         }
     }
 
-    LaunchedEffect(loginState){
-        if (loginState is LoginState.Error){
-            Toast.makeText(
-                context, (loginState as LoginState.Error).message, Toast.LENGTH_LONG).show()
+    LaunchedEffect(userDataState){
+        if (loginState is LoginState.Success &&
+            userDataState is com.example.zavrsniprojekat.viewmodel.UserDataState.Success) {
+            navController.navigate(Screen.Home.route) {
+                popUpTo(0) {inclusive = true}
+            }
+            viewModel.resetState()
         }
     }
 
@@ -54,13 +63,13 @@ fun LoginScreen(
         modifier = Modifier
             .fillMaxSize()
             .background(Color(0xFF678AB6))
-    ) {
+    ){
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(24.dp),
+                .padding(20.dp),
             horizontalAlignment = Alignment.CenterHorizontally
-        ) {
+        ){
             Spacer(modifier = Modifier.height(70.dp))
 
             Surface(
@@ -68,8 +77,8 @@ fun LoginScreen(
                 shape = RoundedCornerShape(37.5.dp),
                 color = Color.White,
                 shadowElevation = 8.dp
-            ) {
-                Box(contentAlignment = Alignment.Center) {
+            ){
+                Box(contentAlignment = Alignment.Center){
                     Icon(
                         imageVector = Icons.Default.Person,
                         contentDescription = "Logo",
@@ -102,23 +111,25 @@ fun LoginScreen(
                 shape = RoundedCornerShape(24.dp),
                 colors = CardDefaults.cardColors(containerColor = Color.White),
                 elevation = CardDefaults.cardElevation(defaultElevation = 12.dp)
-            ) {
+            ){
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(32.dp)
-                ) {
+                        .padding(24.dp)
+                ){
                     OutlinedTextField(
                         value = email,
                         onValueChange = {email = it},
-                        label = {Text("Email")},
+                        label = {Text("Email", fontSize = 14.sp)},
                         leadingIcon = {
                             Icon(
                                 Icons.Default.Email,
                                 contentDescription = null,
-                                tint = Color(0xFF678AB6)
+                                tint = Color(0xFF678AB6),
+                                modifier = Modifier.size(24.dp)
                             )
                         },
+                        textStyle = TextStyle(fontSize = 14.sp),
                         modifier = Modifier.fillMaxWidth(),
                         singleLine = true,
                         shape = RoundedCornerShape(12.dp),
@@ -136,14 +147,16 @@ fun LoginScreen(
                     OutlinedTextField(
                         value = password,
                         onValueChange = {password = it},
-                        label = {Text("Lozinka")},
-                        leadingIcon ={
+                        label = {Text("Lozinka", fontSize = 14.sp)},
+                        leadingIcon = {
                             Icon(
                                 Icons.Default.Lock,
                                 contentDescription = null,
-                                tint = Color(0xFF678AB6)
+                                tint = Color(0xFF678AB6),
+                                modifier = Modifier.size(24.dp)
                             )
                         },
+                        textStyle = TextStyle(fontSize = 14.sp),
                         visualTransformation = PasswordVisualTransformation(),
                         modifier = Modifier.fillMaxWidth(),
                         singleLine = true,
@@ -157,20 +170,26 @@ fun LoginScreen(
                         enabled = loginState !is LoginState.Loading
                     )
 
-                    Spacer(modifier = Modifier.height(5.dp))
+                    Box(
+                        modifier = Modifier.fillMaxWidth(),
+                        contentAlignment = Alignment.CenterEnd
+                    ) {
+                        TextButton(
+                            onClick = {
+                                navController.navigate(Screen.ForgotPassword.route)
+                            },
+                            enabled = loginState !is LoginState.Loading
+                        ) {
+                            Text(
+                                text = "Zaboravili ste lozinku?",
+                                fontSize = 13.sp,
+                                color = Color(0xFFE53935),
+                                fontWeight = FontWeight.Medium
+                            )
+                        }
+                    }
 
-                    Text(
-                        text = "Zaboravili ste lozinku?",
-                        fontSize = 10.sp,
-                        color = Color(0xFFE53935),
-                        fontWeight = FontWeight.Medium,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(end = 12.dp),
-                        textAlign = TextAlign.End
-                    )
-
-                    Spacer(modifier = Modifier.height(32.dp))
+                    Spacer(modifier = Modifier.height(24.dp))
 
                     Button(
                         onClick = {viewModel.login(email, password)},
@@ -182,19 +201,53 @@ fun LoginScreen(
                             .fillMaxWidth()
                             .height(56.dp),
                         shape = RoundedCornerShape(12.dp),
-                        enabled = email.isNotEmpty() && password.isNotEmpty() && loginState !is LoginState.Loading
+                        enabled = email.isNotEmpty() && password.isNotEmpty() &&
+                                loginState !is LoginState.Loading &&
+                                userDataState !is com.example.zavrsniprojekat.viewmodel.UserDataState.Loading
                     ) {
-                        if (loginState is LoginState.Loading){
+                        if (loginState is LoginState.Loading ||
+                            userDataState is com.example.zavrsniprojekat.viewmodel.UserDataState.Loading) {
                             CircularProgressIndicator(
                                 modifier = Modifier.size(24.dp),
                                 color = Color.White
                             )
-                        } else{
+                        } else {
                             Text(
                                 "Prijavi se",
                                 fontSize = 17.sp,
                                 fontWeight = FontWeight.Bold
                             )
+                        }
+                    }
+
+                    Box(
+                        modifier = Modifier.fillMaxWidth(),
+                        contentAlignment = Alignment.Center
+                    ){
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically
+                        ){
+                            Text(
+                                text = "Nemate nalog?",
+                                fontSize = 14.sp,
+                                color = Color.Gray
+                            )
+                            TextButton(
+                                onClick = {
+                                    navController.navigate(Screen.Register.route) {
+                                        popUpTo(Screen.Welcome.route)
+                                    }
+                                },
+                                enabled = loginState !is LoginState.Loading,
+                                contentPadding = PaddingValues(horizontal = 4.dp)
+                            ){
+                                Text(
+                                    text = "Registrujte se",
+                                    fontSize = 14.sp,
+                                    color = Color(0xFF678AB6),
+                                    fontWeight = FontWeight.Bold
+                                )
+                            }
                         }
                     }
                 }

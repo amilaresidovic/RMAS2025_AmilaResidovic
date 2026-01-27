@@ -10,6 +10,7 @@ import kotlinx.coroutines.tasks.await
 
 class FirebaseAuthViewModel: ViewModel(){
     private val auth = FirebaseAuth.getInstance()
+
     private val _loginState = MutableStateFlow<LoginState>(LoginState.Idle)
     val loginState: StateFlow<LoginState> = _loginState
 
