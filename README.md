@@ -30,7 +30,7 @@ Aplikacija olakšava proces slanja mjesečnih očitanja, eliminiše greške kod 
 
 #### Glavne funkcionalnosti
 - **Home Screen** - Prikaz korisnika i period očitanja
-- **Camera Screen (OCR)** - CameraX + ML Kit Text Recognition
+- **Camera Activity (OCR)** – CameraX + ML Kit Text Recognition  
 - **Add Reading Screen** - CREATE operacija, dodavanje očitanja u Firestore
 - **History Screen** - READ, UPDATE, DELETE operacije, edit dialog, delete dugme
 - **Period Screen** - Status perioda očitanja
@@ -69,7 +69,8 @@ Aplikacija olakšava proces slanja mjesečnih očitanja, eliminiše greške kod 
 ### Arhitektura aplikacije
 
 #### UI Layer
-- 11 ekrana: Welcome, Login, Register, ForgotPassword, Home, Camera, AddReading, History, Period, Notifications, Profile
+- 10 Compose ekrana: Welcome, Login, Register, ForgotPassword, Home, AddReading, History, Period, Notifications, Profile
+- Posebna CameraActivity za OCR funkcionalnost
 - NavGraph za navigaciju
 
 #### ViewModel Layer
@@ -82,12 +83,14 @@ Aplikacija olakšava proces slanja mjesečnih očitanja, eliminiše greške kod 
 - **CheckWorker** - push notifikacije
 
 #### Data Layer
-- **Firebase Authentication** - email/password
-- **Cloud Firestore**
-    - Tabela `users` - email, firstName, lastName, address, customerNumber, phone
-    - Tabela `readings` - userEmail, reading, date, timestamp
-
+- Firebase Authentication
+- Cloud Firestore
+- Model klase (data modeli)
+    - User – podaci o korisniku
+    - Reading – očitanje kalorimetra
 ---
+
+
 
 ### Upute za pokretanje aplikacije
 
@@ -171,7 +174,13 @@ android:required="false" />
 <uses-permission android:name="android.permission.CAMERA" /> 
 <uses-permission android:name="android.permission.INTERNET" /> 
 <uses-permission 
-android:name="android.permission.POST_NOTIFICATIONS"/> 
+android:name="android.permission.POST_NOTIFICATIONS"/>
+
+<activity
+            android:name=".CameraActivity"
+            android:exported="false"
+            android:screenOrientation="portrait"
+            android:theme="@style/Theme.ZavrsniProjekat" />
 ```
 ---
 ## 6. Pokretanje
