@@ -21,7 +21,14 @@ import com.example.zavrsniprojekat.navigation.Screen
 import com.example.zavrsniprojekat.viewmodel.UserDataViewModel
 import com.example.zavrsniprojekat.viewmodel.PeriodViewModel
 import com.google.firebase.auth.FirebaseAuth
-
+import android.app.Activity
+import android.content.Intent
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.ui.platform.LocalContext
+import com.example.zavrsniprojekat.CameraActivity
+import java.net.URLEncoder
+import java.nio.charset.StandardCharsets
 @Composable
 fun HomeScreen(
     navController: NavController,
@@ -30,12 +37,29 @@ fun HomeScreen(
 ) {
     val userData by userDataViewModel.userData.collectAsState()
     val isInPeriod by periodViewModel.isInPeriod
-
+    val context = LocalContext.current
     val currentUserEmail = FirebaseAuth.getInstance().currentUser?.email
 
     LaunchedEffect(Unit) {
         currentUserEmail?.let {email ->
             userDataViewModel.loadUserData(email)
+        }
+    }
+    val cameraLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.StartActivityForResult()
+    ) { result ->
+        if (result.resultCode == Activity.RESULT_OK) {
+            val imagePath = result.data?.getStringExtra("imagePath")
+            val extractedText = result.data?.getStringExtra("extractedText")
+
+            if (imagePath != null) {
+                val encodedPath = URLEncoder.encode(imagePath, StandardCharsets.UTF_8.toString())
+                val encodedText = URLEncoder.encode(extractedText ?: "", StandardCharsets.UTF_8.toString())
+
+                navController.navigate("${Screen.NewReading.route}/$encodedPath/$encodedText") {
+                    popUpTo(Screen.Home.route)
+                }
+            }
         }
     }
 
@@ -137,7 +161,9 @@ fun HomeScreen(
                     Spacer(Modifier.height(10.dp))
 
                     Button(
-                        onClick = {navController.navigate(Screen.Camera.route)},
+                        onClick = { val intent = Intent(context,
+                            CameraActivity::class.java)
+                            cameraLauncher.launch(intent)},
                         enabled = isInPeriod,
                         colors = ButtonDefaults.buttonColors(
                             containerColor = if (isInPeriod) Color(0xFFD32F2F) else Color(0xFFBDBDBD),

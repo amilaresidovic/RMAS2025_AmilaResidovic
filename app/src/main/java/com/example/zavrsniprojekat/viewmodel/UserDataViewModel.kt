@@ -7,15 +7,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.tasks.await
-
-data class UserData(
-    val email: String = "",
-    val firstName: String = "",
-    val lastName: String = "",
-    val phone: String = "",
-    val address: String = "",
-    val customerNumber: String = ""
-)
+import com.example.zavrsniprojekat.models.UserData
 
 class UserDataViewModel : ViewModel() {
     private val db = FirebaseFirestore.getInstance()

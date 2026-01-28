@@ -1,5 +1,6 @@
 package com.example.zavrsniprojekat.screens
 
+import android.view.Gravity
 import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
@@ -23,7 +24,7 @@ import androidx.navigation.NavController
 import com.example.zavrsniprojekat.navigation.Screen
 import com.example.zavrsniprojekat.viewmodel.DeleteState
 import com.example.zavrsniprojekat.viewmodel.FirestoreViewModel
-import com.example.zavrsniprojekat.viewmodel.Reading
+import com.example.zavrsniprojekat.models.Reading
 import com.example.zavrsniprojekat.viewmodel.UpdateState
 import com.example.zavrsniprojekat.viewmodel.UserDataViewModel
 
@@ -74,16 +75,21 @@ fun HistoryScreen(
     LaunchedEffect(updateState){
         when (updateState){
             is UpdateState.Success -> {
-                Toast.makeText(context, "Uspješno ažurirano!", Toast.LENGTH_SHORT).show()
+                val toast = Toast.makeText(context, "Uspješno ažurirano!", Toast.LENGTH_SHORT)
+                toast.setGravity(Gravity.BOTTOM, 0, 200)
+                toast.show()
+
                 firestoreViewModel.resetUpdateState()
                 showEditDialog = false
             }
             is UpdateState.Error -> {
-                Toast.makeText(
+                val toast = Toast.makeText(
                     context,
                     (updateState as UpdateState.Error).message,
                     Toast.LENGTH_SHORT
-                ).show()
+                )
+                toast.setGravity(Gravity.BOTTOM, 0, 200)
+                toast.show()
             }
             else -> {}
         }
@@ -296,10 +302,10 @@ fun ReadingCard(
                 .fillMaxWidth()
                 .padding(16.dp),
             horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
+            verticalAlignment = Alignment.Top
         ) {
             Row(
-                verticalAlignment = Alignment.CenterVertically,
+                verticalAlignment = Alignment.Top,
                 modifier = Modifier.weight(1f)
             ) {
                 IconButton(
@@ -329,6 +335,19 @@ fun ReadingCard(
                         color = Color.Gray,
                         fontSize = 14.sp
                     )
+                    if (reading.oldReading.isNotEmpty() && reading.oldDate.isNotEmpty()) {
+                        Spacer(modifier = Modifier.height(8.dp))
+                        HorizontalDivider(
+                            thickness = 1.dp,
+                            color = Color(0xFFE0E0E0)
+                        )
+                        Spacer(modifier = Modifier.height(8.dp))
+                        Text(
+                            "Staro očitanje: ${reading.oldDate} - ${reading.oldReading} kWh",
+                            fontSize = 13.sp,
+                            color = Color(0xFF9E9E9E)
+                        )
+                    }
                 }
             }
 

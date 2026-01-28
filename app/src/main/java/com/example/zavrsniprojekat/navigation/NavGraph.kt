@@ -15,7 +15,6 @@ sealed class Screen(val route: String){
     object ForgotPassword: Screen("forgot_password")
     object Home: Screen("home")
     object NewReading: Screen("new_reading")
-    object Camera: Screen("camera")
     object Period: Screen("period")
     object History: Screen("history")
     object Notifications: Screen("notifications")
@@ -70,10 +69,6 @@ fun NavGraph(
                 userDataViewModel = userDataViewModel,
                 periodViewModel = periodViewModel
             )
-        }
-
-        composable(Screen.Camera.route){
-            CameraScreen(navController = navController)
         }
 
         composable("${Screen.NewReading.route}/{imagePath}/{extractedText}") {backStackEntry ->

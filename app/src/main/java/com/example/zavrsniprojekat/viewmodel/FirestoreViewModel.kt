@@ -10,13 +10,7 @@ import kotlinx.coroutines.tasks.await
 import kotlinx.coroutines.withTimeoutOrNull
 import java.text.SimpleDateFormat
 import java.util.*
-
-data class Reading(
-    val id: String = "",
-    val date: String = "",
-    val reading: String = "",
-    val timestamp: Long = 0L
-)
+import com.example.zavrsniprojekat.models.Reading
 
 class FirestoreViewModel : ViewModel() {
     private val db = FirebaseFirestore.getInstance()
@@ -47,6 +41,7 @@ class FirestoreViewModel : ViewModel() {
                 val dateFormat = SimpleDateFormat("dd.MM.yyyy", Locale.getDefault())
                 val currentDate = dateFormat.format(Date())
                 val timestamp = System.currentTimeMillis()
+
 
                 val readingData = hashMapOf(
                     "userEmail" to userEmail,
@@ -89,7 +84,9 @@ class FirestoreViewModel : ViewModel() {
                         id = doc.id,
                         date = doc.getString("date") ?: "",
                         reading = doc.getString("reading") ?: "",
-                        timestamp = timestamp
+                        timestamp = timestamp,
+                        oldReading = doc.getString("oldReading") ?: "",
+                        oldDate = doc.getString("oldDate") ?: ""
                     )
                 }.sortedByDescending {it.timestamp}
 
@@ -120,9 +117,19 @@ class FirestoreViewModel : ViewModel() {
         viewModelScope.launch {
             _updateState.value = UpdateState.Loading
             try {
+                val dateFormat = SimpleDateFormat("dd.MM.yyyy", Locale.getDefault())
+                val currentDate = dateFormat.format(Date())
+
+                val oldDoc = readingsCollection.document(readingId).get().await()
+                val oldReading = oldDoc.getString("reading") ?: ""
+                val oldDate = oldDoc.getString("date") ?: ""
+
                 val updates = hashMapOf<String, Any>(
                     "reading" to newReading,
-                    "timestamp" to System.currentTimeMillis()
+                    "date" to currentDate,
+                    "timestamp" to System.currentTimeMillis(),
+                    "oldReading" to oldReading,
+                    "oldDate" to oldDate
                 )
 
                 readingsCollection.document(readingId).update(updates).await()
